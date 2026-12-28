@@ -15,13 +15,18 @@ def lire(requete):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     return urllib.request.urlopen(req, timeout=20).read()
 
-def dernier(xml):
+# Un titre n'est gardé que s'il nomme vraiment son sujet.
+MOTS = {"Marchés": r"CAC ?40|Bourse|Wall Street", "Air Liquide": r"Air Liquide", "TotalEnergies": r"TotalEnergies",
+        "Alphabet": r"Alphabet|Google", "Apple": r"Apple", "NVIDIA": r"Nvidia", "Broadcom": r"Broadcom", "Thales": r"Thal[eè]s"}
+
+def dernier(xml, mots):
     items = []
     for i in ET.fromstring(xml).iter("item"):
         titre, lien = i.findtext("title", ""), i.findtext("link", "")
         source, quand = i.findtext("source", ""), i.findtext("pubDate")
-        if titre and quand and lien.startswith("https://"):
-            items.append((parsedate_to_datetime(quand), titre.removesuffix(" - " + source), source, lien))
+        titre = titre.removesuffix(" - " + source)
+        if quand and lien.startswith("https://") and re.search(rf"\b(?:{mots})\b", titre, re.I):
+            items.append((parsedate_to_datetime(quand), titre, source, lien))
     return max(items, default=None)
 
 def maj(page, lire=lire, jour=None):
@@ -29,7 +34,7 @@ def maj(page, lire=lire, jour=None):
     cartes, vus = [], set()
     for sujet, requete in SUJETS:
         try:
-            n = dernier(lire(requete))
+            n = dernier(lire(requete), MOTS[sujet])
         except Exception as e:
             print(f"{sujet} : ignoré ({e})"); continue
         if not n or n[1] in vus:
