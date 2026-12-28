@@ -2,6 +2,8 @@ name: Actus Inquiro
 on:
   schedule:
     - cron: "17 6 * * *"   # chaque matin, vers 7 h 17 à Paris l'hiver
+  push:                     # relance aussi quand le programme change
+    paths: [update.py, .github/workflows/actus.yml]
   workflow_dispatch:        # lancement manuel depuis l'onglet Actions
 permissions:
   contents: write
