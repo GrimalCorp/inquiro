@@ -85,7 +85,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--light);outline-offs
 <h2>Mes dividendes estimés</h2>
 <section class="goal" style="margin-top:0"><div class="big">≈ 465 €</div><p>bruts par an, soit environ 39 € par mois, à portefeuille et dividendes inchangés.</p></section>
 <h2>Projection sur 10 ans</h2><p>Choisis une hypothèse de croissance annuelle des dividendes.</p>
-<div class="seg" style="margin-top:12px"><button data-g="0">0 %</button><button data-g="5" aria-pressed="true">5 %</button><button data-g="8">8 %</button></div>
+<div class="seg" style="margin-top:12px"><button data-g="0">0 %</button><button data-g="5" aria-pressed="true">5 %</button><button data-g="8">8 %</button><button data-g="10">10 %</button></div>
 <div class="cols" id="cols"></div><p id="sum">En euros par an. Cumul 2027–2036 : environ <number-flow id="total"></number-flow> €.</p>
 <h2>Prochaines échéances</h2>
 <div class="row"><span>TotalEnergies<small>détachement 31 déc. 2026, paiement 5 janv. 2027</small></span><b>≈ 77 €</b></div>
@@ -127,7 +127,7 @@ const fmt=x=>Math.round(x).toLocaleString('fr-FR');
 const cols=document.getElementById('cols');
 cols.innerHTML=[...Array(10)].map((_,i)=>`<div><span></span><i></i>${27+i}</div>`).join('');
 const total=document.getElementById('total');total.locales='fr-FR';total.format={maximumFractionDigits:0};
-function proj(g){let t=0;const v=[...Array(10)].map((_,i)=>B*(1+g/100)**i),m=B*1.08**9;
+function proj(g){let t=0;const v=[...Array(10)].map((_,i)=>B*(1+g/100)**i),m=B*1.1**9;
 v.forEach((x,i)=>{t+=x;const c=cols.children[i];c.title=`${2027+i} : ${fmt(x)} €`;c.firstChild.textContent=fmt(x);c.children[1].style.height=x/m*130+'px'});
 show(total,Math.round(t))}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x==b));proj(+b.dataset.g)});proj(5);
