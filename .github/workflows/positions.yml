@@ -1,0 +1,23 @@
+name: Positions Inquiro
+on:
+  schedule:
+    - cron: "47 21 * * *"  # chaque soir, après la clôture américaine ou presque
+  push:
+    paths: [positions.py, .github/workflows/positions.yml]
+  workflow_dispatch:        # lancement manuel depuis l'onglet Actions
+permissions:
+  contents: write
+concurrency: site
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 positions.py
+        env:
+          POSITIONS: ${{ secrets.POSITIONS }}
+      - run: |
+          git config user.name "positions-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || (git commit -m "Positions du jour" && git pull --rebase && git push)
